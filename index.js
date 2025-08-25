@@ -1,29 +1,28 @@
 const root = document.getElementById("root");
 
 // פונקציית הבאת חדשות מה-API
-async function fetchNews() {
-  // בדיקה אם יש כבר קאש ב-LocalStorage
-  const cached = localStorage.getItem("newsData");
+async function fetchNews(from) {
+//   בדיקה אם יש כבר קאש ב-LocalStorage
+  const cached = localStorage.getItem(from);
   if (cached) {
     console.log("נטען מהקאש");
-    console.log(JSON.parse(cached));
     return JSON.parse(cached);
   }
 
   console.log("מביא מה-API...");
-  const url = `https://newsapi.org/v2/everything?q=news&from=2025-07-24&sortBy=publishedAt&apiKey=636c80c718104599be22d50c7fd39e10`;
+  const url = `https://newsapi.org/v2/everything?q=${from}&sortBy=publishedAt&apiKey=636c80c718104599be22d50c7fd39e10`;
   const res = await fetch(url);
   const data = await res.json();
 
   // שומרים בקאש (ב-LocalStorage)
-  localStorage.setItem("newsData", JSON.stringify(data.articles));
+  localStorage.setItem(from, JSON.stringify(data.articles));
 
   return data.articles;
 }
 
 // יצירת דף הבית – מציג כרטיסי חדשות
-async function homePage() {
-  const articles = await fetchNews();
+async function homePage(from) {
+  const articles = await fetchNews(from);
   let html = "<h1>חדשות אחרונות</h1><div class='grid'>";
   articles.forEach((a, i) => {
     html += `
@@ -63,8 +62,11 @@ function createPage() {
 function renderLayout(content) {
   root.innerHTML = `
     <nav>
-      <button id="btnHome">דף ראשי</button>
-      <button id="btnCreate">צור כתבה</button>
+      <button id="btnCreate" onclick="createPage()">create post</button>
+      <button id="btnNews" onclick="homePage('news')">news</button>
+      <button id="btnTesla" onclick="homePage('tesla')">tesla</button>
+      <button id="btnApple" onclick="homePage('apple')">apple</button>
+      <button id="btnIsrael" onclick="homePage('israel')">israel</button>
     </nav>
     <div id="page">${content}</div>
   `;
@@ -76,7 +78,7 @@ function renderLayout(content) {
 // ניווט
 function navigate(page, param) {
   if (page === "home") {
-    homePage();
+    homePage("news");
   } else if (page === "create") {
     createPage();
   } else if (page === "detail") {
